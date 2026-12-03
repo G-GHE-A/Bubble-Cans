@@ -5,8 +5,7 @@ using TMPro;
 
 public class LogicaNivelDinamic : MonoBehaviour
 {
-    [Header("Configurare Nivel (Test)")]
-    [SerializeField] private int[] idDozeNivel = { 1, 1, 2, 2 }; // Poți pune orice combinație aici
+    [Header("Setări Poziționare")]
     [SerializeField] private float distantaIntreDoze = 180f;
     [SerializeField] private float pozitieY = -150f;
 
@@ -16,6 +15,7 @@ public class LogicaNivelDinamic : MonoBehaviour
     public TextMeshProUGUI textIndiciu;
     public TextMeshProUGUI textCastig;
     public TextMeshProUGUI textUrmatorulNivel;
+    public GameObject butonUrmatorulNivel;
     public GameObject panouVictorie;
 
     private int[] solutieCorecta;
@@ -25,8 +25,24 @@ public class LogicaNivelDinamic : MonoBehaviour
 
     void Start()
     {
-        Nivel nivelCurent = new Nivel("fundal", idDozeNivel);
-        Debug.Log($"Nivel pornit | Doze: {idDozeNivel.Length} | Dificultate (combinații posibile): {nivelCurent.CalculeazaDificultate()}");
+        IncarcaNivelCurent();
+    }
+
+    public void IncarcaNivelCurent()
+    {
+        // Curăță dozele din nivelul anterior (dacă există)
+        if (butoanePeSlot != null)
+        {
+            foreach (Button b in butoanePeSlot)
+            {
+                if (b != null) Destroy(b.gameObject);
+            }
+        }
+
+        indexSlotSelectat = -1;
+        Nivel nivelCurent = Optiuni.ObtineNivelCurent();
+
+        Debug.Log($"Nivel {Optiuni.indexNivelCurent + 1} | Doze: {nivelCurent.idDoze.Length} | Dificultate: {nivelCurent.CalculeazaDificultate()}");
 
         GenereazaSolutieSiStare(nivelCurent.idDoze);
         GenereazaDozeUI();
@@ -35,13 +51,21 @@ public class LogicaNivelDinamic : MonoBehaviour
         ActualizeazaIndiciu();
     }
 
+    public void TreciLaUrmatorulNivel()
+    {
+        if (Optiuni.indexNivelCurent + 1 < Optiuni.ObtineNivele().Count)
+        {
+            Optiuni.indexNivelCurent++;
+            IncarcaNivelCurent();
+        }
+    }
+
     void GenereazaSolutieSiStare(int[] doze)
     {
         int n = doze.Length;
         stareCurenta = (int[])doze.Clone();
         solutieCorecta = (int[])doze.Clone();
 
-        // Amestecăm soluția (Fisher-Yates) până când diferă de starea inițială
         int incercari = 0;
         do
         {
@@ -67,8 +91,9 @@ public class LogicaNivelDinamic : MonoBehaviour
         int n = stareCurenta.Length;
         butoanePeSlot = new Button[n];
 
-        // Centrăm automat dozele pe axa X indiferent că sunt 3, 4 sau 10
-        float latimeTotala = (n - 1) * distantaIntreDoze;
+        // Ajustează distanța dacă sunt multe doze ca să nu iasă de pe ecran
+        float distantaActiva = n > 7 ? 140f : distantaIntreDoze;
+        float latimeTotala = (n - 1) * distantaActiva;
         float startX = -latimeTotala / 2f;
 
         for (int i = 0; i < n; i++)
@@ -84,12 +109,10 @@ public class LogicaNivelDinamic : MonoBehaviour
                 Debug.LogError("Nu am găsit doza la: Resources/" + caleDoza);
 
             RectTransform rt = dozaNoua.GetComponent<RectTransform>();
-            rt.anchoredPosition = new Vector2(startX + i * distantaIntreDoze, pozitieY);
+            rt.anchoredPosition = new Vector2(startX + i * distantaActiva, pozitieY);
 
             Button buton = dozaNoua.GetComponent<Button>();
             butoanePeSlot[i] = buton;
-
-            // Căutăm dinamic pe ce slot se află butonul la momentul click-ului
             buton.onClick.AddListener(() => DozaClick(buton));
         }
     }
@@ -115,12 +138,10 @@ public class LogicaNivelDinamic : MonoBehaviour
             RectTransform rtPrima = primaDoza.GetComponent<RectTransform>();
             rtPrima.anchoredPosition -= new Vector2(0, 30);
 
-            // 1. Swap vizual pe ecran
             Vector2 tempPos = rtPrima.anchoredPosition;
             rtPrima.anchoredPosition = rtApasat.anchoredPosition;
             rtApasat.anchoredPosition = tempPos;
 
-            // 2. Swap logic în vectori (pentru dubluri și validare)
             (butoanePeSlot[indexSlotSelectat], butoanePeSlot[slotApasat]) = (butoanePeSlot[slotApasat], butoanePeSlot[indexSlotSelectat]);
             (stareCurenta[indexSlotSelectat], stareCurenta[slotApasat]) = (stareCurenta[slotApasat], stareCurenta[indexSlotSelectat]);
 
@@ -131,11 +152,23 @@ public class LogicaNivelDinamic : MonoBehaviour
             {
                 panouVictorie.SetActive(true);
                 textCastig.text = ManagerLocalizare.instanta.ObtineTextVictorie();
-                if (textUrmatorulNivel != null)
+
+                bool existaNivelUrmator = Optiuni.indexNivelCurent + 1 < Optiuni.ObtineNivele().Count;
+                if (butonUrmatorulNivel != null)
+                    butonUrmatorulNivel.SetActive(existaNivelUrmator);
+
+                if (existaNivelUrmator && textUrmatorulNivel != null)
                     textUrmatorulNivel.text = ManagerLocalizare.instanta.ObtineTextUrmatorulNivel();
 
                 foreach (Button b in butoanePeSlot)
                     b.gameObject.SetActive(false);
+
+                if (ManagerLocalizare.instanta != null)
+                {
+                    textCastig.text = ManagerLocalizare.instanta.ObtineTextVictorie();
+                    if (existaNivelUrmator && textUrmatorulNivel != null)
+                        textUrmatorulNivel.text = ManagerLocalizare.instanta.ObtineTextUrmatorulNivel();
+                }
             }
         }
     }
@@ -146,7 +179,10 @@ public class LogicaNivelDinamic : MonoBehaviour
         for (int i = 0; i < stareCurenta.Length; i++)
             if (stareCurenta[i] == solutieCorecta[i]) corecte++;
 
-        textIndiciu.text = ManagerLocalizare.instanta.ObtineTextIndiciuTradus(corecte, stareCurenta.Length);
+        if (ManagerLocalizare.instanta != null)
+            textIndiciu.text = ManagerLocalizare.instanta.ObtineTextIndiciuTradus(corecte, stareCurenta.Length);
+        else
+            textIndiciu.text = $"Doze corecte: {corecte} / {stareCurenta.Length}";
     }
 
     bool VerificaVictorie()

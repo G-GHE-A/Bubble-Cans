@@ -521,14 +521,14 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 400125422}
-        m_TargetAssemblyTypeName: ManagerNivele, Assembly-CSharp
-        m_MethodName: IncarcaNivel
-        m_Mode: 3
+      - m_Target: {fileID: 798737435}
+        m_TargetAssemblyTypeName: LogicaNivelDinamic, Assembly-CSharp
+        m_MethodName: TreciLaUrmatorulNivel
+        m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 2
+          m_IntArgument: 0
           m_FloatArgument: 0
           m_StringArgument: 
           m_BoolArgument: 0
@@ -920,7 +920,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2db9d6a0f53faaa41911ac51f5db2ba6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LogicaNivelDinamic
-  idDozeNivel: 01000000010000000200000002000000
   distantaIntreDoze: 180
   pozitieY: -150
   dozaPrefab: {fileID: 508706601967271076, guid: 5e4abdf75992df945bb4063211af49b9, type: 3}
@@ -928,6 +927,7 @@ MonoBehaviour:
   textIndiciu: {fileID: 336065644}
   textCastig: {fileID: 1415126742}
   textUrmatorulNivel: {fileID: 417672484}
+  butonUrmatorulNivel: {fileID: 400125417}
   panouVictorie: {fileID: 1666450148}
 --- !u!1 &1415126740
 GameObject:

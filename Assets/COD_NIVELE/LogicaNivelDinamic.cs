@@ -151,17 +151,11 @@ public class LogicaNivelDinamic : MonoBehaviour
             if (VerificaVictorie())
             {
                 panouVictorie.SetActive(true);
-                textCastig.text = ManagerLocalizare.instanta.ObtineTextVictorie();
+                panouVictorie.transform.SetAsLastSibling(); // Aduce panoul mereu în față
 
                 bool existaNivelUrmator = Optiuni.indexNivelCurent + 1 < Optiuni.ObtineNivele().Count;
                 if (butonUrmatorulNivel != null)
                     butonUrmatorulNivel.SetActive(existaNivelUrmator);
-
-                if (existaNivelUrmator && textUrmatorulNivel != null)
-                    textUrmatorulNivel.text = ManagerLocalizare.instanta.ObtineTextUrmatorulNivel();
-
-                foreach (Button b in butoanePeSlot)
-                    b.gameObject.SetActive(false);
 
                 if (ManagerLocalizare.instanta != null)
                 {
@@ -169,6 +163,15 @@ public class LogicaNivelDinamic : MonoBehaviour
                     if (existaNivelUrmator && textUrmatorulNivel != null)
                         textUrmatorulNivel.text = ManagerLocalizare.instanta.ObtineTextUrmatorulNivel();
                 }
+                else
+                {
+                    textCastig.text = "PERFECT!";
+                    if (existaNivelUrmator && textUrmatorulNivel != null)
+                        textUrmatorulNivel.text = "URMĂTORUL NIVEL";
+                }
+
+                foreach (Button b in butoanePeSlot)
+                    b.gameObject.SetActive(false);
             }
         }
     }

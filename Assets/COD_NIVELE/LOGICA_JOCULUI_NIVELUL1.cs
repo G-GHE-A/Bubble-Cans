@@ -6,7 +6,7 @@ using TMPro;
 public class LOGICA_JOCULUI_NIVELUL1 : MonoBehaviour
 {
     [Header("Generare Dinamică")]
-    [SerializeField] private GameObject[] dozePrefabs;
+    [SerializeField] private GameObject dozaPrefab; // Tragi aici un singur prefab (ex: DOZA1)
     [SerializeField] private Transform containerDoze;
 
     [Header("Coordonate UI (Ajustează din Inspector)")]
@@ -39,14 +39,26 @@ public class LOGICA_JOCULUI_NIVELUL1 : MonoBehaviour
 
     void GenereazaDoze()
     {
+        Nivel nivelCurent = new Nivel("fundal", new int[] { 1, 2, 3 });
         float[] pozitiiX = { xStanga, xMijloc, xDreapta };
 
-        for (int i = 0; i < dozePrefabs.Length; i++)
+        for (int i = 0; i < nivelCurent.idDoze.Length; i++)
         {
-            GameObject dozaNoua = Instantiate(dozePrefabs[i], containerDoze);
-
-            // Forțează scara la 1 pentru a evita ca elementele UI să devină invizibile
+            GameObject dozaNoua = Instantiate(dozaPrefab, containerDoze);
             dozaNoua.transform.localScale = Vector3.one;
+
+            // Încărcăm imaginea dinamic: ex. "Skin1/doza1", "Skin1/doza2", "Skin1/doza3"
+            string caleDoza = Optiuni.gameFolder + "/doza" + nivelCurent.idDoze[i];
+            Sprite spriteDoza = Resources.Load<Sprite>(caleDoza);
+
+            if (spriteDoza != null)
+            {
+                dozaNoua.GetComponent<Image>().sprite = spriteDoza;
+            }
+            else
+            {
+                Debug.LogError("Nu am găsit doza la: Resources/" + caleDoza);
+            }
 
             RectTransform rt = dozaNoua.GetComponent<RectTransform>();
             rt.anchoredPosition = new Vector2(pozitiiX[i], pozitieY);

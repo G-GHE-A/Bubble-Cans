@@ -799,6 +799,7 @@ GameObject:
   - component: {fileID: 767460248}
   - component: {fileID: 767460250}
   - component: {fileID: 767460249}
+  - component: {fileID: 767460251}
   m_Layer: 5
   m_Name: Imagine_Fundal
   m_TagString: Untagged
@@ -863,6 +864,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 767460247}
   m_CullTransparentMesh: 1
+--- !u!114 &767460251
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 767460247}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67486737ea5bb7e468b118359bb31793, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IncarcatorFundal
 --- !u!1 &798737433
 GameObject:
   m_ObjectHideFlags: 0
@@ -907,10 +920,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 21c8ae02e734b894eba3884a74d52191, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  dozePrefabs:
-  - {fileID: 508706601967271076, guid: 5e4abdf75992df945bb4063211af49b9, type: 3}
-  - {fileID: 7084823185372527492, guid: 22c6c61fc645ef948b96ca220055acc6, type: 3}
-  - {fileID: 4529078382803783028, guid: 940e93b6dc668794bb963a2896eab71a, type: 3}
+  dozaPrefab: {fileID: 508706601967271076, guid: 5e4abdf75992df945bb4063211af49b9, type: 3}
   containerDoze: {fileID: 1753415236}
   xStanga: -200
   xMijloc: 0
